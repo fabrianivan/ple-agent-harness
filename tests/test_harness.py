@@ -104,6 +104,7 @@ def _shell(tmp_path, monkeypatch):
   folder = os.path.join(base, tmp_path.name)
   subprocess.run(["rm", "-rf", folder], check=True)
   os.makedirs(folder)
+  monkeypatch.setattr(inventory, "ROOT", folder)
   yield Shell(folder)
   subprocess.run(["rm", "-rf", folder], check=True)
 

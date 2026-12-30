@@ -7,11 +7,14 @@ library. It reads nothing but the task text and files the agent changed.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shlex
 
 import taskbridge
 
+# where to look for changed files; the tests narrow it to their own folder
+ROOT = os.environ.get("INVENTORY_ROOT") or "/"
 MARKER = "/tmp/.harness_start"
 SCRIPT_PATH = "/tmp/.harness_inventory.py"
 
@@ -31,7 +34,7 @@ def text_of(path, name):
         with open(path, encoding="utf-8", errors="replace") as f:
             return f.read(4000000)
     return ""
-for root, dirs, names in os.walk("/"):
+for root, dirs, names in os.walk(sys.argv[3]):
     dirs[:] = [d for d in dirs if os.path.join(root, d) not in SKIP and d not in NAMES]
     for n in names:
         p = os.path.join(root, n)
@@ -125,7 +128,7 @@ async def take(session: taskbridge.Session) -> Inventory:
   try:
     await session.write_file(SCRIPT_PATH, SCRIPT)
     wanted = shlex.quote(json.dumps(named_paths(session.instruction)))
-    done = await session.exec(f"python3 -I {SCRIPT_PATH} {MARKER} {wanted}", 300)
+    done = await session.exec(f"python3 -I {SCRIPT_PATH} {MARKER} {wanted} {shlex.quote(ROOT)}", 300)
     line = [x for x in done["output"].splitlines() if x.startswith("INVENTORY")]
     return Inventory(json.loads(line[-1][len("INVENTORY"):]) if line else None)
   except (taskbridge.TaskError, ValueError, KeyError) as exc:

@@ -92,7 +92,7 @@ def test_end_to_end():
   threading.Thread(target=model.serve_forever, daemon=True).start()
   port = free_port()
   env = {k: v for k, v in os.environ.items() if "proxy" not in k.lower()}
-  env |= {"PORT": str(port), "MODEL_NAME": "claude-test", "MODEL_API_KEY": "k",
+  env |= {"PORT": str(port), "INVENTORY_ROOT": folder, "MODEL_NAME": "claude-test", "MODEL_API_KEY": "k",
           "MODEL_BASE_URL": f"http://127.0.0.1:{model.server_port}/v1"}
   server = subprocess.Popen([sys.executable, os.path.join(ROOT, "serve.py")], env=env)
   try:
